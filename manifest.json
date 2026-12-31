@@ -1,0 +1,24 @@
+{
+  "name": "LifeTracker Pro",
+  "short_name": "LifeTracker",
+  "description": "Futuristic personal discipline, study, focus, and habit tracker PWA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05080A",
+  "theme_color": "#05080A",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%2305080A'/><rect x='14' y='14' width='164' height='164' rx='28' fill='none' stroke='%2300FF88' stroke-width='8'/><text x='50%25' y='57%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='78' fill='%2300FF88'>LT</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%2305080A'/><rect x='32' y='32' width='448' height='448' rx='72' fill='none' stroke='%2300FF88' stroke-width='18'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='210' fill='%2300FF88'>LT</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

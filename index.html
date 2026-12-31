@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05080A" />
+  <title>LifeTracker Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button id="menuBtn" class="icon-btn neon-border" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="brand">
+        <h1>LifeTracker <span>Pro</span></h1>
+        <p id="currentDate">Thu, Dec 31, 2026</p>
+      </div>
+      <button id="rankPill" class="rank-pill" data-nav="achievements">
+        <span class="dot"></span>
+        <span id="headerRankText">Bronze I</span>
+      </button>
+    </header>
+
+    <!-- Side Navigation Drawer (All 13 Modules) -->
+    <div id="drawerBackdrop" class="backdrop hidden"></div>
+    <aside id="sideDrawer" class="side-drawer">
+      <div class="drawer-header">
+        <h2>LifeTracker <span>Pro</span></h2>
+        <p class="tagline">Step by step, day by day</p>
+        <p id="drawerDate" class="drawer-date"></p>
+      </div>
+      <nav class="drawer-nav" id="drawerNav">
+        <button data-nav="dashboard" class="active"><span>🏠</span> Dashboard</button>
+        <button data-nav="planner"><span>📅</span> Daily Planner</button>
+        <button data-nav="habits"><span>✅</span> Habit Tracker</button>
+        <button data-nav="focus"><span>⏱️</span> Focus Room</button>
+        <button data-nav="study"><span>📚</span> Study Manager</button>
+        <button data-nav="goals"><span>🎯</span> Goals Manager</button>
+        <button data-nav="analytics"><span>📊</span> Analytics</button>
+        <button data-nav="achievements" class="drawer-rank-row">
+          <span>🏆 Achievements</span>
+          <span id="drawerRankBadge" class="mini-badge">0 XP</span>
+        </button>
+        <button data-nav="journal" class="drawer-lock-row">
+          <span>📓 Journal</span><span class="lock-icon" id="journalLockIcon">🔓</span>
+        </button>
+        <button data-nav="expenses" class="drawer-lock-row">
+          <span>💰 Expense Tracker</span><span class="lock-icon" id="expenseLockIcon">🔓</span>
+        </button>
+        <button data-nav="braingym"><span>🧠</span> Brain Gym</button>
+        <button data-nav="notifications"><span>🔔</span> Notifications</button>
+        <button data-nav="settings"><span>⚙️</span> Settings</button>
+      </nav>
+    </aside>
+
+    <!-- Main View Container -->
+    <main id="mainContent" class="main-content">
+
+      <!-- 01. Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="glass-card hero-card">
+          <div class="progress-ring-wrap">
+            <svg class="progress-ring" width="110" height="110">
+              <circle class="ring-bg" cx="55" cy="55" r="46"></circle>
+              <circle id="dashRing" class="ring-fill" cx="55" cy="55" r="46"></circle>
+            </svg>
+            <div class="ring-label">
+              <strong id="dashPercent">0%</strong>
+              <span>Today</span>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-chip">⏱️ Focus: <strong id="dashFocus">0m</strong></div>
+            <div class="stat-chip">🔥 Streak: <strong id="dashStreak">0d</strong></div>
+            <div class="stat-chip accent">✨ <strong id="dashXP">0 XP</strong></div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button data-nav="focus" class="qa-btn">⏱️<span>Focus</span></button>
+          <button data-nav="planner" class="qa-btn">➕<span>Task</span></button>
+          <button data-nav="expenses" class="qa-btn">💰<span>Expense</span></button>
+          <button data-nav="braingym" class="qa-btn">🧠<span>Brain Gym</span></button>
+        </div>
+
+        <div class="section-head"><h3>Top Priorities</h3></div>
+        <div id="dashPriorities" class="card-list"></div>
+
+        <div class="section-head"><h3>Active Habits</h3></div>
+        <div id="dashHabits" class="chip-strip"></div>
+      </section>
+
+      <!-- 02. Daily Planner -->
+      <section id="view-planner" class="view">
+        <div class="view-header">
+          <h2>Daily Planner</h2>
+          <button id="exportIcsBtn" class="btn-outline sm">📅 .ics Sync</button>
+        </div>
+        <div class="glass-card form-row">
+          <input id="taskInput" type="text" placeholder="Add task (e.g., CF & AO Unit 2)" />
+          <input id="taskTime" type="time" value="09:00" />
+          <select id="taskPriority">
+            <option value="high">High</option>
+            <option value="med" selected>Med</option>
+            <option value="low">Low</option>
+          </select>
+          <button id="addTaskBtn" class="btn-neon">Add</button>
+        </div>
+        <div id="plannerList" class="card-list"></div>
+      </section>
+
+      <!-- 03. Habit Tracker -->
+      <section id="view-habits" class="view">
+        <div class="view-header"><h2>Habit Tracker</h2></div>
+        <div class="glass-card form-row">
+          <input id="habitInput" type="text" placeholder="New habit (e.g., 6:45 AM English)" />
+          <button id="addHabitBtn" class="btn-neon">Add</button>
+        </div>
+        <div id="habitList" class="card-list"></div>
+      </section>
+
+      <!-- 04. Focus Room (Calm Full-Screen Theme + Background Switcher) -->
+      <section id="view-focus" class="view focus-fullscreen bg-twilight">
+        <div class="focus-overlay">
+          <!-- Top Bar -->
+          <div class="focus-top-bar">
+            <button id="focusBackBtn" class="focus-icon-btn" title="Exit Focus">⌄</button>
+            <button id="focusMenuBtn" class="focus-icon-btn" title="Change Background">•••</button>
+          </div>
+
+          <!-- Select Task Pill -->
+          <div class="focus-task-wrap">
+            <button id="focusTaskPill" class="focus-task-pill">Select a task...</button>
+          </div>
+
+          <!-- Center Dotted Timer Ring -->
+          <div class="focus-center">
+            <div class="dotted-ring">
+              <div id="timerDisplay" class="calm-timer">25:00</div>
+            </div>
+          </div>
+
+          <!-- Start Focus Pill Button -->
+          <div class="focus-cta-wrap">
+            <button id="timerStartBtn" class="calm-start-btn">▶ Start Focus</button>
+            <button id="timerResetBtn" class="calm-reset-link">Reset Timer</button>
+          </div>
+
+          <!-- Bottom 4 Controls -->
+          <div class="focus-bottom-controls">
+            <button id="strictModeBtn" class="ctrl-btn"><span>🧘</span><small>Strict Mode</small></button>
+            <button id="timerModeBtn" class="ctrl-btn"><span>⏳</span><small id="timerModeLabel">25m Mode</small></button>
+            <button id="fullScreenBtn" class="ctrl-btn"><span>⛶</span><small>Full Screen</small></button>
+            <button id="whiteNoiseBtn" class="ctrl-btn"><span>🎵</span><small id="noiseLabel">Tick Off</small></button>
+          </div>
+        </div>
+
+        <!-- Background Theme Picker Sheet -->
+        <div id="focusBgSheet" class="focus-sheet hidden">
+          <div class="sheet-head">
+            <strong>Choose Background</strong>
+            <button id="closeBgSheet" class="focus-icon-btn">✕</button>
+          </div>
+          <div class="bg-grid">
+            <button class="bg-swatch swatch-twilight" data-bg="bg-twilight">Twilight</button>
+            <button class="bg-swatch swatch-rain" data-bg="bg-rain">Rainy Blue</button>
+            <button class="bg-swatch swatch-forest" data-bg="bg-forest">Forest Mist</button>
+            <button class="bg-swatch swatch-sunset" data-bg="bg-sunset">Sunset</button>
+            <button class="bg-swatch swatch-obsidian" data-bg="bg-obsidian">Obsidian</button>
+          </div>
+          <label class="upload-bg-btn">
+            📷 Upload Photo from Gallery
+            <input type="file" id="customBgInput" accept="image/*" hidden />
+          </label>
+          <button id="clearCustomBg" class="sheet-link-btn">Reset to Default Theme</button>
+        </div>
+
+        <!-- Hidden checkbox synced with whiteNoiseBtn -->
+        <input type="checkbox" id="tickToggle" hidden />
+      </section>
+
+      <!-- 05. Study Manager -->
+      <section id="view-study" class="view">
+        <div class="view-header"><h2>Study Manager</h2></div>
+        <div class="glass-card form-row">
+          <input id="studySubjInput" type="text" placeholder="Subject (e.g., C Programming)" />
+          <input id="studyDateInput" type="date" />
+          <button id="addStudyBtn" class="btn-neon">Add</button>
+        </div>
+        <div id="studyList" class="card-list"></div>
+      </section>
+
+      <!-- 06. Goals Manager -->
+      <section id="view-goals" class="view">
+        <div class="view-header"><h2>Goals Manager</h2></div>
+        <div class="glass-card form-row">
+          <input id="goalInput" type="text" placeholder="Goal (e.g., Finish Semester 1)" />
+          <input id="goalDeadline" type="date" />
+          <button id="addGoalBtn" class="btn-neon">Add</button>
+        </div>
+        <div id="goalList" class="card-list"></div>
+      </section>
+
+      <!-- 07. Analytics -->
+      <section id="view-analytics" class="view">
+        <div class="view-header"><h2>Analytics</h2></div>
+        <div class="glass-card chart-box">
+          <h3>Study & Focus by Subject</h3>
+          <canvas id="subjectChart" height="220"></canvas>
+        </div>
+        <div class="glass-card chart-box">
+          <h3>Expenses by Category</h3>
+          <canvas id="expenseChart" height="220"></canvas>
+        </div>
+      </section>
+
+      <!-- 08. Achievements -->
+      <section id="view-achievements" class="view">
+        <div class="view-header"><h2>Rank & Rewards</h2></div>
+        <div class="glass-card rank-hero">
+          <div id="rankEmblem" class="rank-emblem">🥉</div>
+          <h3 id="rankTitle">Bronze I</h3>
+          <p id="rankXpText">0 / 250 XP</p>
+          <div class="bar-track"><div id="rankBarFill" class="bar-fill"></div></div>
+        </div>
+        <div class="section-head"><h3>Custom Rewards</h3></div>
+        <div class="glass-card form-row">
+          <input id="rewardInput" type="text" placeholder="Reward (e.g., 2 Anime Episodes)" />
+          <input id="rewardCost" type="number" value="100" min="10" style="max-width:85px" />
+          <button id="addRewardBtn" class="btn-neon">Add</button>
+        </div>
+        <div id="rewardList" class="card-list"></div>
+      </section>
+
+      <!-- 09. Journal (Locked Vault) -->
+      <section id="view-journal" class="view">
+        <div class="view-header">
+          <h2>Journal</h2>
+          <button id="lockJournalNow" class="btn-outline sm">🔒 Lock</button>
+        </div>
+        <div class="glass-card">
+          <div class="mood-row" id="moodRow">
+            <button data-mood="😫">😫</button>
+            <button data-mood="😐">😐</button>
+            <button data-mood="🙂" class="active">🙂</button>
+            <button data-mood="😁">😁</button>
+            <button data-mood="🔥">🔥</button>
+          </div>
+          <textarea id="journalText" rows="3" placeholder="What went well today? (+15 XP)"></textarea>
+          <button id="saveJournalBtn" class="btn-neon full">Save Reflection</button>
+        </div>
+        <div id="journalList" class="card-list"></div>
+      </section>
+
+      <!-- 10. Expense Tracker (Locked Vault) -->
+      <section id="view-expenses" class="view">
+        <div class="view-header">
+          <h2>Expense Tracker</h2>
+          <div>
+            <button id="maskMoneyBtn" class="btn-outline sm">👁️</button>
+            <button id="lockExpenseNow" class="btn-outline sm">🔒</button>
+          </div>
+        </div>
+        <div class="glass-card">
+          <div class="budget-row">
+            <strong id="expSpentText">₹0 / ₹5,000</strong>
+            <span id="expSafeLimit" class="muted-text">Safe: ₹0/day</span>
+          </div>
+          <div class="bar-track"><div id="expBarFill" class="bar-fill"></div></div>
+        </div>
+        <div class="glass-card form-row">
+          <input id="expTitle" type="text" placeholder="Note (e.g., Lunch, Auto)" />
+          <input id="expAmount" type="number" placeholder="₹" style="max-width:85px" />
+          <select id="expCat">
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Study">Study</option>
+            <option value="Fun">Fun</option>
+          </select>
+          <select id="expMode">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+          </select>
+          <button id="addExpBtn" class="btn-neon">Add</button>
+        </div>
+        <div id="expenseList" class="card-list"></div>
+      </section>
+
+      <!-- 11. Brain Gym -->
+      <section id="view-braingym" class="view">
+        <div class="view-header"><h2>Brain Gym</h2></div>
+        <div class="game-grid">
+          <button class="glass-card game-card" data-game="2048"><strong>2048</strong><span>Swipe / Arrows</span></button>
+          <button class="glass-card game-card" data-game="schulte"><strong>Schulte Table</strong><span>5×5 Speed Grid</span></button>
+          <button class="glass-card game-card" data-game="memory"><strong>Memory Flip</strong><span>Match Pairs</span></button>
+          <button class="glass-card game-card" data-game="reaction"><strong>Reaction Tap</strong><span>Reflex ms</span></button>
+        </div>
+        <div id="gameArena" class="glass-card hidden"></div>
+      </section>
+
+      <!-- 12. Notifications -->
+      <section id="view-notifications" class="view">
+        <div class="view-header">
+          <h2>Notifications</h2>
+          <button id="testAlertBtn" class="btn-outline sm">Test Alert</button>
+        </div>
+        <div class="glass-card toggle-list">
+          <label>Habit Reminders <input type="checkbox" id="notifHabits" checked /></label>
+          <label>Study Reminders <input type="checkbox" id="notifStudy" checked /></label>
+          <label>Focus Alerts <input type="checkbox" id="notifFocus" checked /></label>
+          <label>Goal Deadlines <input type="checkbox" id="notifGoals" checked /></label>
+        </div>
+      </section>
+
+      <!-- 13. Settings -->
+      <section id="view-settings" class="view">
+        <div class="view-header"><h2>Settings</h2></div>
+        <div class="glass-card toggle-list">
+          <label>Light Mode <input type="checkbox" id="themeToggle" /></label>
+          <label>Sounds & Alarms <input type="checkbox" id="soundToggle" checked /></label>
+          <label>Vibration / Haptics <input type="checkbox" id="vibeToggle" checked /></label>
+          <label>Monthly Budget (₹) <input type="number" id="budgetInput" value="5000" style="max-width:100px" /></label>
+        </div>
+        <div class="glass-card">
+          <h3>Vault Locks</h3>
+          <div class="btn-row">
+            <button id="setupJournalLockBtn" class="btn-outline sm">Journal Lock</button>
+            <button id="setupExpenseLockBtn" class="btn-outline sm">Expense Lock</button>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h3>Data Backup</h3>
+          <div class="btn-row">
+            <button id="exportJsonBtn" class="btn-neon sm">Export JSON</button>
+            <label class="btn-outline sm file-btn">Import JSON <input type="file" id="importJsonInput" accept=".json" hidden /></label>
+          </div>
+        </div>
+        <div class="glass-card danger-zone">
+          <button id="resetAppBtn" class="btn-danger full">Reset Application</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button data-nav="dashboard" class="active"><span>🏠</span><small>Home</small></button>
+      <button data-nav="focus"><span>⏱️</span><small>Focus</small></button>
+      <button data-nav="analytics"><span>📊</span><small>Stats</small></button>
+      <button data-nav="achievements"><span>🏆</span><small>Rewards</small></button>
+    </nav>
+  </div>
+
+  <!-- Vault Lock Modal -->
+  <div id="lockModal" class="modal hidden">
+    <div class="glass-card modal-box">
+      <h3 id="lockModalTitle">Enter Vault Lock</h3>
+      <select id="lockTypeSelect" class="hidden">
+        <option value="pin">4-Digit PIN</option>
+        <option value="alpha">Alphanumeric Password</option>
+        <option value="pattern">Pattern (e.g. 1-2-3-6)</option>
+      </select>
+      <input id="lockSecretInput" type="password" placeholder="Enter PIN / Password / Pattern" />
+      <p id="lockError" class="error-text"></p>
+      <div class="btn-row">
+        <button id="lockSubmitBtn" class="btn-neon">Unlock</button>
+        <button id="lockCancelBtn" class="btn-outline">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+  <script src="modules.js"></script>
+</body>
+</html>
